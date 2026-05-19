@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>הצטרף לקבוצת וואצאפ</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f0f2f5;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      max-width: 360px;
+      width: 90%;
+    }
+    .icon { font-size: 64px; margin-bottom: 16px; }
+    h1 { font-size: 22px; margin: 0 0 8px; color: #128C7E; }
+    p { color: #666; margin: 0 0 24px; font-size: 15px; }
+    .btn {
+      display: inline-block;
+      background: #25D366;
+      color: white;
+      text-decoration: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-size: 17px;
+      font-weight: bold;
+    }
+    .btn:hover { background: #1ebe57; }
+    .status { margin-top: 16px; font-size: 13px; color: #aaa; }
+    .error-msg { color: #e53e3e; font-size: 14px; margin-top: 12px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">💬</div>
+    <h1 id="heading">מצטרף לקבוצה...</h1>
+    <p id="subtitle">טוען את הקבוצה הנוכחית</p>
+    <a id="link" class="btn" href="#" style="display:none">לחץ כאן להצטרפות</a>
+    <div class="status" id="status">⏳ מחפש קבוצה פעילה...</div>
+    <div class="error-msg" id="error">שגיאה בטעינה. אנא נסה שוב מאוחר יותר.</div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-database-compat.js"></script>
+
+  <script>
+    // ====================================================
+    // הדבק כאן את ה-Firebase Config שלך (מהגדרות הפרויקט)
+    // ====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyC0P6Jqevdxn1XVIByMwSQsMj4eeQ-0tA0",
+      authDomain: "whatsapp-orly-a8fbc.firebaseapp.com",
+      databaseURL: "https://whatsapp-orly-a8fbc-default-rtdb.firebaseio.com",
+      projectId: "whatsapp-orly-a8fbc",
+      storageBucket: "whatsapp-orly-a8fbc.firebasestorage.app",
+      messagingSenderId: "175211130281",
+      appId: "1:175211130281:web:cdaf304f2e33925561e8b8"
+    };
+    // ====================================================
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    db.ref('currentLink').once('value')
+      .then(function(snapshot) {
+        var link = snapshot.val();
+        if (link) {
+          document.getElementById('status').textContent = '✅ נמצאה קבוצה פעילה';
+          document.getElementById('link').href = link;
+          document.getElementById('link').style.display = 'inline-block';
+
+          // ספירה לאחור והפניה
+          var sec = 3;
+          var timer = setInterval(function() {
+            sec--;
+            if (sec > 0) {
+              document.getElementById('status').textContent = 'מועבר תוך ' + sec + ' שניות...';
+            } else {
+              clearInterval(timer);
+              window.location.href = link;
+            }
+          }, 1000);
+        } else {
+          showError('אין קבוצה פעילה כרגע. נסה שוב מאוחר יותר.');
+        }
+      })
+      .catch(function(err) {
+        console.error(err);
+        showError('שגיאה בטעינה. אנא נסה שוב.');
+      });
+
+    function showError(msg) {
+      document.getElementById('heading').textContent = 'אופס...';
+      document.getElementById('subtitle').textContent = msg;
+      document.getElementById('status').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ניהול קבוצות וואצאפ | אור-לי ברלב</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Heebo', Arial, sans-serif;
+      background: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+    }
+
+    /* ══════════════════════════════
+       פאנל שמאל — תמונה ומיתוג
+    ══════════════════════════════ */
+    .brand-panel {
+      width: 42%;
+      min-height: 100vh;
+      position: relative;
+      background: #C8102E;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* רקע מדורג */
+    .brand-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        160deg,
+        #C8102E 0%,
+        #a00d24 55%,
+        #1a1a1a 100%
+      );
+      z-index: 0;
+    }
+
+    /* תמונת אורלי */
+    .orly-img {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: 90%;
+      object-fit: cover;
+      object-position: top center;
+      z-index: 1;
+      /* fade out at bottom */
+      -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+      mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+    }
+
+    /* כשאין תמונה — placeholder */
+    .orly-placeholder {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 85%;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 40px;
+      opacity: 0.18;
+    }
+    .orly-placeholder svg { width: 55%; }
+
+    /* טקסט מותג */
+    .brand-text {
+      position: relative;
+      z-index: 2;
+      padding: 36px 28px 0;
+    }
+    .brand-text .eyebrow {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.7);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .brand-text h2 {
+      font-size: 38px;
+      font-weight: 900;
+      color: white;
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+    .brand-text h2 span { color: #ffcdd2; }
+    .brand-text p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.8);
+      line-height: 1.5;
+    }
+
+    /* תג WA */
+    .wa-badge {
+      position: relative;
+      z-index: 2;
+      margin: 24px 28px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50px;
+      padding: 7px 14px;
+      width: fit-content;
+    }
+    .wa-badge svg { width: 18px; height: 18px; }
+    .wa-badge span { font-size: 13px; color: white; font-weight: 700; }
+
+    /* כיתוב תחתון */
+    .brand-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      padding: 0 28px 28px;
+    }
+    .brand-footer .name {
+      font-size: 22px;
+      font-weight: 900;
+      color: white;
+    }
+    .brand-footer .role {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 2px;
+    }
+
+    /* ══════════════════════════════
+       פאנל ימין — ניהול
+    ══════════════════════════════ */
+    .admin-panel {
+      flex: 1;
+      background: #f5f5f7;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* תפריט עליון */
+    .top-bar {
+      background: white;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #e8e8e8;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .top-bar .app-name {
+      font-weight: 900;
+      font-size: 16px;
+      color: #C8102E;
+    }
+    .top-bar .dot { color: #ddd; }
+    .top-bar .page-name { font-size: 14px; color: #888; }
+
+    /* אזור תוכן */
+    .content {
+      padding: 32px;
+      flex: 1;
+    }
+
+    /* ── כרטיסים ── */
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #999;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    /* ── פרטי משתמש ── */
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #eee;
+      border: 2px solid #C8102E;
+    }
+    .user-info .name { font-weight: 700; font-size: 15px; }
+    .user-info .email { font-size: 12px; color: #888; }
+    .logout-btn {
+      margin-right: auto;
+      background: none;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #666;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .logout-btn:hover { border-color: #C8102E; color: #C8102E; }
+
+    /* ── קישור נוכחי ── */
+    .current-link-box {
+      background: #fff5f5;
+      border: 2px solid #C8102E;
+      border-radius: 10px;
+      padding: 14px 16px;
+      word-break: break-all;
+      font-size: 14px;
+      direction: ltr;
+      text-align: left;
+      color: #a00d24;
+      min-height: 52px;
+      font-family: monospace;
+    }
+    .open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: #C8102E;
+      text-decoration: none;
+      margin-top: 10px;
+      font-weight: 700;
+    }
+    .open-link:hover { opacity: 0.75; }
+
+    /* ── טופס עדכון ── */
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 13px;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    input[type=text] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 14px;
+      direction: ltr;
+      text-align: left;
+      transition: border 0.2s;
+      margin-bottom: 6px;
+      font-family: inherit;
+      background: #fafafa;
+    }
+    input[type=text]:focus { outline: none; border-color: #C8102E; background: white; }
+    .input-hint { font-size: 12px; color: #aaa; margin-bottom: 16px; }
+
+    .save-btn {
+      width: 100%;
+      background: #25D366;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .save-btn:hover { background: #1ebe57; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37,211,102,0.4); }
+    .save-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── הודעות ── */
+    .toast {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+      font-weight: 600;
+    }
+    .toast.success { background: #e8f8f0; color: #1a7a46; border: 1px solid #b2dfce; }
+    .toast.error   { background: #fff0f0; color: #C8102E; border: 1px solid #ffc5c5; }
+
+    /* ── היסטוריה ── */
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #C8102E;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .history-link { font-size: 13px; color: #444; word-break: break-all; direction: ltr; text-align: left; flex: 1; }
+    .history-meta { font-size: 11px; color: #aaa; white-space: nowrap; }
+    .no-history { color: #bbb; font-size: 13px; }
+
+    /* ══════════════════════════════
+       מסכי מצב (כניסה / שגיאה / לודינג)
+    ══════════════════════════════ */
+    .state-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 40px;
+      text-align: center;
+    }
+    .state-icon { font-size: 52px; margin-bottom: 16px; }
+    .state-title { font-size: 20px; font-weight: 900; color: #222; margin-bottom: 8px; }
+    .state-sub { font-size: 14px; color: #888; margin-bottom: 28px; max-width: 320px; line-height: 1.5; }
+
+    .google-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 50px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #333;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .google-btn:hover { border-color: #C8102E; box-shadow: 0 3px 12px rgba(200,16,46,0.15); }
+    .google-logo { width: 22px; height: 22px; }
+
+    .denied-badge {
+      background: #fff0f0;
+      border: 2px solid #ffc5c5;
+      border-radius: 50px;
+      padding: 8px 20px;
+      font-size: 13px;
+      color: #C8102E;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .spinner {
+      width: 40px; height: 40px;
+      border: 4px solid #eee;
+      border-top-color: #C8102E;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ══════════════════════════════
+       רספונסיב — מובייל
+    ══════════════════════════════ */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .brand-panel {
+        width: 100%;
+        min-height: 200px;
+        flex-direction: row;
+        align-items: center;
+        overflow: hidden;
+      }
+      .brand-panel::before { background: linear-gradient(135deg, #C8102E 0%, #a00d24 100%); }
+      .orly-img {
+        position: absolute;
+        height: 100%;
+        width: 50%;
+        left: auto;
+        right: 0;
+        object-position: top center;
+        -webkit-mask-image: linear-gradient(to left, black 50%, transparent 100%);
+        mask-image: linear-gradient(to left, black 50%, transparent 100%);
+      }
+      .brand-text { padding: 20px 16px 20px 16px; z-index: 2; }
+      .brand-text h2 { font-size: 24px; }
+      .wa-badge, .brand-footer, .orly-placeholder { display: none; }
+      .admin-panel { min-height: calc(100vh - 200px); }
+      .content { padding: 20px; }
+      .top-bar { padding: 12px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════ פאנל מותג ═══════════ -->
+  <div class="brand-panel">
+    <!-- תמונת אורלי (שמור את הקובץ כ-orly.jpg באותה תיקייה) -->
+    <img class="orly-img" src="orly.jpg" alt="אור-לי ברלב"
+         onerror="this.style.display='none';document.querySelector('.orly-placeholder').style.display='flex'">
+
+    <!-- placeholder כשאין תמונה -->
+    <div class="orly-placeholder" style="display:none">
+      <svg viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="55" rx="35" ry="40" fill="white"/>
+        <ellipse cx="60" cy="160" rx="55" ry="50" fill="white"/>
+      </svg>
+    </div>
+
+    <div class="brand-text">
+      <div class="eyebrow">חדשות הדמוקרטיה</div>
+      <h2>פתחתי<br><span>קבוצות</span><br>וואטסאפ</h2>
+      <p>לעדכונים שוטפים ממשפט<br>נתניהו ומהמאבק להצלת<br>הדמוקרטיה והמדינה</p>
+    </div>
+
+    <div class="wa-badge">
+      <svg viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <span>הצטרפו לקבוצות</span>
+    </div>
+
+    <div class="brand-footer">
+      <div class="name">אור-לי ברלב</div>
+      <div class="role">מנהלת קבוצות וואטסאפ</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ פאנל ניהול ═══════════ -->
+  <div class="admin-panel" id="admin-panel">
+
+    <!-- תפריט עליון -->
+    <div class="top-bar">
+      <span class="app-name">ניהול קבוצות</span>
+      <span class="dot">·</span>
+      <span class="page-name">לוח בקרה</span>
+    </div>
+
+    <!-- לודינג -->
+    <div class="state-screen" id="loading-screen">
+      <div class="spinner"></div>
+      <div style="color:#888;font-size:14px">טוען...</div>
+    </div>
+
+    <!-- כניסה -->
+    <div class="state-screen" id="login-screen" style="display:none">
+      <div class="state-icon">🔐</div>
+      <div class="state-title">כניסה למערכת</div>
+      <div class="state-sub">הגישה מוגבלת למורשים בלבד. היכנסי עם חשבון הגוגל שלך לאימות.</div>
+      <button class="google-btn" onclick="signInWithGoogle()">
+        <svg class="google-logo" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        כניסה עם Google
+      </button>
+    </div>
+
+    <!-- גישה נדחתה -->
+    <div class="state-screen" id="denied-screen" style="display:none">
+      <div class="state-icon">🚫</div>
+      <div class="state-title">גישה נדחתה</div>
+      <div class="denied-badge" id="denied-email"></div>
+      <div class="state-sub">החשבון הזה אינו מורשה לגשת למערכת הניהול.</div>
+      <button class="google-btn" onclick="signOut()">התנתק ונסה חשבון אחר</button>
+    </div>
+
+    <!-- לוח ניהול -->
+    <div id="admin-screen" style="display:none">
+      <div class="content">
+
+        <!-- כרטיס משתמש -->
+        <div class="card">
+          <div class="user-bar">
+            <img id="user-avatar" class="user-avatar" src="" alt="">
+            <div class="user-info">
+              <div class="name" id="user-name"></div>
+              <div class="email" id="user-email-display"></div>
+            </div>
+            <button class="logout-btn" onclick="signOut()">התנתק</button>
+          </div>
+        </div>
+
+        <!-- קישור נוכחי -->
+        <div class="card">
+          <div class="card-title">קישור פעיל כעת</div>
+          <div class="current-link-box" id="current-link-display">טוען...</div>
+          <a id="current-link-open" href="#" target="_blank" class="open-link">
+            ↗ פתח לבדיקה
+          </a>
+        </div>
+
+        <!-- עדכון קישור -->
+        <div class="card">
+          <div class="card-title">מעבר לקבוצה חדשה</div>
+          <label for="newLink">קישור הזמנה לקבוצה:</label>
+          <input type="text" id="newLink" placeholder="https://chat.whatsapp.com/XXXXX">
+          <div class="input-hint">העתקי את קישור ההזמנה מוואטסאפ → שתפי קבוצה → הוסף חברים ← קישור הזמנה</div>
+          <button class="save-btn" id="saveBtn" onclick="saveLink()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            עדכן קבוצה
+          </button>
+          <div class="toast" id="toast"></div>
+        </div>
+
+        <!-- היסטוריה -->
+        <div class="card">
+          <div class="card-title">היסטוריית שינויים</div>
+          <div id="history-list"><div class="no-history">טוען...</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- /admin-panel -->
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-database-compat.js"></script>
+
+<script>
+  // ====================================================
+  // 1. הדבק כאן את ה-Firebase Config שלך
+  // ====================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyC0P6Jqevdxn1XVIByMwSQsMj4eeQ-0tA0",
+    authDomain: "whatsapp-orly-a8fbc.firebaseapp.com",
+    databaseURL: "https://whatsapp-orly-a8fbc-default-rtdb.firebaseio.com",
+    projectId: "whatsapp-orly-a8fbc",
+    storageBucket: "whatsapp-orly-a8fbc.firebasestorage.app",
+    messagingSenderId: "175211130281",
+    appId: "1:175211130281:web:cdaf304f2e33925561e8b8"
+  };
+
+  // ====================================================
+  // 2. הוסף כאן את האימיילים המורשים
+  // ====================================================
+  const ALLOWED_EMAILS = [
+    "roi.goldstein@gmail.com",
+    "PASTE_ORLY_EMAIL_HERE"
+  ];
+  // ====================================================
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db   = firebase.database();
+
+  function signInWithGoogle() {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(function(err) {
+      alert('שגיאה בכניסה: ' + err.message);
+    });
+  }
+
+  function signOut() { auth.signOut(); }
+
+  auth.onAuthStateChanged(function(user) {
+    show('loading-screen', false);
+    if (!user) {
+      show('login-screen', true);
+      show('admin-screen', false);
+      show('denied-screen', false);
+      return;
+    }
+    var email = user.email || '';
+    var allowed = ALLOWED_EMAILS.indexOf(email) !== -1;
+    if (!allowed) {
+      show('login-screen', false);
+      show('admin-screen', false);
+      show('denied-screen', true);
+      document.getElementById('denied-email').textContent = email;
+      return;
+    }
+    show('login-screen', false);
+    show('denied-screen', false);
+    show('admin-screen', true);
+    if (user.photoURL) document.getElementById('user-avatar').src = user.photoURL;
+    document.getElementById('user-name').textContent = user.displayName || '';
+    document.getElementById('user-email-display').textContent = email;
+    loadCurrentLink();
+    loadHistory();
+  });
+
+  function loadCurrentLink() {
+    db.ref('currentLink').on('value', function(snap) {
+      var link = snap.val();
+      document.getElementById('current-link-display').textContent = link || '(לא הוגדר קישור)';
+      var el = document.getElementById('current-link-open');
+      el.href = link || '#';
+      el.style.display = link ? 'inline-flex' : 'none';
+    });
+  }
+
+  function saveLink() {
+    var link = document.getElementById('newLink').value.trim();
+    if (!link) { showToast('אנא הכניסי קישור', 'error'); return; }
+    if (!link.startsWith('https://')) { showToast('הקישור לא נראה תקין', 'error'); return; }
+    var btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.textContent = 'שומר...';
+    var user = auth.currentUser;
+    db.ref('currentLink').set(link)
+      .then(function() {
+        return db.ref('history').push({
+          link: link,
+          changedBy: user.email,
+          changedAt: new Date().toISOString()
+        });
+      })
+      .then(function() {
+        showToast('✅ הקישור עודכן! כולם יגיעו מעכשיו לקבוצה החדשה.', 'success');
+        document.getElementById('newLink').value = '';
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> עדכן קבוצה';
+      })
+      .catch(function(err) {
+        showToast('שגיאה: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'עדכן קבוצה';
+      });
+  }
+
+  function loadHistory() {
+    db.ref('history').limitToLast(8).on('value', function(snap) {
+      var items = [];
+      snap.forEach(function(c) { items.push(c.val()); });
+      items.reverse();
+      var el = document.getElementById('history-list');
+      if (!items.length) {
+        el.innerHTML = '<div class="no-history">אין שינויים עדיין</div>';
+        return;
+      }
+      el.innerHTML = items.map(function(item) {
+        var d = new Date(item.changedAt);
+        var ds = d.toLocaleDateString('he-IL') + ' ' +
+                 d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' });
+        return '<div class="history-item">' +
+          '<div class="history-dot"></div>' +
+          '<div class="history-link">' + item.link + '</div>' +
+          '<div class="history-meta">' + item.changedBy.split('@')[0] + '<br>' + ds + '</div>' +
+          '</div>';
+      }).join('');
+    });
+  }
+
+  function show(id, v) {
+    document.getElementById(id).style.display = v ? 'flex' : 'none';
+  }
+
+  function showToast(msg, type) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast ' + type;
+    el.style.display = 'block';
+    if (type === 'success') setTimeout(function(){ el.style.display='none'; }, 6000);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('newLink').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') saveLink();
+    });
+  });
+</script>
+</body>
+</html>

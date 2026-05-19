@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>יצירת QR קוד לקבוצת וואצאפ</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      text-align: center;
+    }
+    h1 { color: #128C7E; margin: 0 0 6px; font-size: 24px; }
+    .subtitle { color: #888; margin: 0 0 32px; font-size: 15px; }
+
+    label { display: block; text-align: right; font-weight: bold; margin-bottom: 6px; color: #333; }
+    input[type=text] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+      direction: ltr;
+      transition: border 0.2s;
+    }
+    input[type=text]:focus { outline: none; border-color: #128C7E; }
+
+    .hint { text-align: right; font-size: 13px; color: #aaa; margin-top: 6px; margin-bottom: 24px; }
+
+    .size-row { display: flex; gap: 10px; margin-bottom: 28px; justify-content: center; }
+    .size-btn {
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: 8px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+    .size-btn.active { border-color: #128C7E; background: #e8f8f5; color: #128C7E; font-weight: bold; }
+
+    .generate-btn {
+      background: #25D366;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 40px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    .generate-btn:hover { background: #1ebe57; }
+
+    #qr-section { margin-top: 36px; display: none; }
+    #qrcode {
+      display: inline-block;
+      padding: 16px;
+      background: white;
+      border-radius: 12px;
+      border: 3px solid #128C7E;
+      margin-bottom: 20px;
+    }
+    #qrcode canvas, #qrcode img { display: block; }
+
+    .download-btn {
+      display: inline-block;
+      background: #128C7E;
+      color: white;
+      text-decoration: none;
+      padding: 12px 32px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s;
+    }
+    .download-btn:hover { background: #0e6b6b; }
+
+    .url-display {
+      background: #f8f8f8;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #555;
+      direction: ltr;
+      word-break: break-all;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .note {
+      margin-top: 24px;
+      background: #fffbea;
+      border: 1px solid #ffe58f;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #7a6000;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>🔗 יצירת QR קוד קבוע</h1>
+  <p class="subtitle">ה-QR תמיד אותו דבר — רק הניתוב משתנה</p>
+
+  <label>הכתובת הקבועה שלך ב-GitHub Pages:</label>
+  <input type="text" id="urlInput" placeholder="https://USERNAME.github.io/whatsapp" value="">
+  <div class="hint">זו הכתובת שה-QR יצביע עליה לנצח. לא את הכתובת של הוואצאפ.</div>
+
+  <label>גודל QR:</label>
+  <div class="size-row">
+    <button class="size-btn" onclick="setSize(200)">קטן (200)</button>
+    <button class="size-btn active" onclick="setSize(300)">בינוני (300)</button>
+    <button class="size-btn" onclick="setSize(400)">גדול (400)</button>
+    <button class="size-btn" onclick="setSize(600)">להדפסה (600)</button>
+  </div>
+
+  <button class="generate-btn" onclick="generateQR()">✨ צור QR קוד</button>
+
+  <div id="qr-section">
+    <div class="url-display" id="urlDisplay"></div>
+    <div id="qrcode"></div>
+    <br>
+    <button class="download-btn" onclick="downloadQR()">⬇️ הורד QR כתמונה (PNG)</button>
+    <div class="note">
+      💡 <strong>זהו ה-QR הקבוע שלך.</strong> הכנס אותו לפליירים, כרטיסי ביקור, שלטים — לא תצטרך להחליפו לעולם. כשתרצה לעבור לקבוצה הבאה, שנה את הקישור בקובץ index.html ב-GitHub בלבד.
+    </div>
+  </div>
+</div>
+
+<script>
+  var currentSize = 300;
+  var qrInstance = null;
+
+  function setSize(s) {
+    currentSize = s;
+    document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); });
+    event.target.classList.add('active');
+  }
+
+  function generateQR() {
+    var url = document.getElementById('urlInput').value.trim();
+    if (!url || !url.startsWith('http')) {
+      alert('אנא הכנס כתובת URL תקינה שמתחילה ב-http');
+      return;
+    }
+
+    var container = document.getElementById('qrcode');
+    container.innerHTML = '';
+
+    qrInstance = new QRCode(container, {
+      text: url,
+      width: currentSize,
+      height: currentSize,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+    document.getElementById('urlDisplay').textContent = url;
+    document.getElementById('qr-section').style.display = 'block';
+    document.getElementById('qr-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function downloadQR() {
+    var canvas = document.querySelector('#qrcode canvas');
+    if (!canvas) {
+      // Try img fallback
+      var img = document.querySelector('#qrcode img');
+      if (img) {
+        var a = document.createElement('a');
+        a.href = img.src;
+        a.download = 'whatsapp-qr.png';
+        a.click();
+        return;
+      }
+      alert('לא נמצא QR להורדה, נסה שוב');
+      return;
+    }
+
+    // Add white padding around QR
+    var padded = document.createElement('canvas');
+    var pad = 30;
+    padded.width = canvas.width + pad * 2;
+    padded.height = canvas.height + pad * 2;
+    var ctx = padded.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, padded.width, padded.height);
+    ctx.drawImage(canvas, pad, pad);
+
+    var a = document.createElement('a');
+    a.download = 'whatsapp-qr-' + currentSize + 'px.png';
+    a.href = padded.toDataURL('image/png');
+    a.click();
+  }
+</script>
+</body>
+</html>
