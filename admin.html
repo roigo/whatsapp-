@@ -415,11 +415,9 @@
 
   <!-- ═══════════ פאנל מותג ═══════════ -->
   <div class="brand-panel">
-    <!-- תמונת אורלי (שמור את הקובץ כ-orly.jpg באותה תיקייה) -->
     <img class="orly-img" src="orly.jpg" alt="אור-לי ברלב"
          onerror="this.style.display='none';document.querySelector('.orly-placeholder').style.display='flex'">
 
-    <!-- placeholder כשאין תמונה -->
     <div class="orly-placeholder" style="display:none">
       <svg viewBox="0 0 120 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="60" cy="55" rx="35" ry="40" fill="white"/>
@@ -447,20 +445,17 @@
   <!-- ═══════════ פאנל ניהול ═══════════ -->
   <div class="admin-panel" id="admin-panel">
 
-    <!-- תפריט עליון -->
     <div class="top-bar">
       <span class="app-name">ניהול קבוצות</span>
       <span class="dot">·</span>
       <span class="page-name">לוח בקרה</span>
     </div>
 
-    <!-- לודינג -->
     <div class="state-screen" id="loading-screen">
       <div class="spinner"></div>
       <div style="color:#888;font-size:14px">טוען...</div>
     </div>
 
-    <!-- כניסה -->
     <div class="state-screen" id="login-screen" style="display:none">
       <div class="state-icon">🔐</div>
       <div class="state-title">כניסה למערכת</div>
@@ -476,7 +471,6 @@
       </button>
     </div>
 
-    <!-- גישה נדחתה -->
     <div class="state-screen" id="denied-screen" style="display:none">
       <div class="state-icon">🚫</div>
       <div class="state-title">גישה נדחתה</div>
@@ -485,11 +479,9 @@
       <button class="google-btn" onclick="signOut()">התנתק ונסה חשבון אחר</button>
     </div>
 
-    <!-- לוח ניהול -->
     <div id="admin-screen" style="display:none">
       <div class="content">
 
-        <!-- כרטיס משתמש -->
         <div class="card">
           <div class="user-bar">
             <img id="user-avatar" class="user-avatar" src="" alt="">
@@ -501,7 +493,6 @@
           </div>
         </div>
 
-        <!-- קישור נוכחי -->
         <div class="card">
           <div class="card-title">קישור פעיל כעת</div>
           <div class="current-link-box" id="current-link-display">טוען...</div>
@@ -510,7 +501,6 @@
           </a>
         </div>
 
-        <!-- עדכון קישור -->
         <div class="card">
           <div class="card-title">מעבר לקבוצה חדשה</div>
           <label for="newLink">קישור הזמנה לקבוצה:</label>
@@ -523,7 +513,6 @@
           <div class="toast" id="toast"></div>
         </div>
 
-        <!-- היסטוריה -->
         <div class="card">
           <div class="card-title">היסטוריית שינויים</div>
           <div id="history-list"><div class="no-history">טוען...</div></div>
@@ -531,17 +520,13 @@
 
       </div>
     </div>
-  </div><!-- /admin-panel -->
+  </div>
 
-<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-database-compat.js"></script>
 
 <script>
-  // ====================================================
-  // 1. הדבק כאן את ה-Firebase Config שלך
-  // ====================================================
   const firebaseConfig = {
     apiKey: "AIzaSyC0P6Jqevdxn1XVIByMwSQsMj4eeQ-0tA0",
     authDomain: "whatsapp-orly-a8fbc.firebaseapp.com",
@@ -552,14 +537,10 @@
     appId: "1:175211130281:web:cdaf304f2e33925561e8b8"
   };
 
-  // ====================================================
-  // 2. הוסף כאן את האימיילים המורשים
-  // ====================================================
   const ALLOWED_EMAILS = [
     "roi.goldstein@gmail.com",
-    "PASTE_ORLY_EMAIL_HERE"
+    "orly.barlev@gmail.com"
   ];
-  // ====================================================
 
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
